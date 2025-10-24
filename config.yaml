@@ -1,0 +1,135 @@
+# Podcast Clipper Automation Configuration
+
+# Input Sources
+input:
+  type: "folder"  # folder, s3, gdrive, dropbox, rss
+  path: "./input"  # local folder path or cloud URL
+  watch_interval: 300  # seconds between checks
+  supported_formats: ["mp4", "mp3", "mov", "wav"]
+
+# Transcription
+transcription:
+  engine: "whisper"  # whisper, deepgram
+  model: "base"  # tiny, base, small, medium, large
+  language: "en"
+  min_confidence: 0.85
+
+# Clip Detection
+clip_detection:
+  target_duration: 55  # seconds (under 60 for platform limits)
+  min_duration: 30
+  max_duration: 60
+  clips_per_episode: 2
+
+  # Scoring weights (0-1)
+  weights:
+    prosody: 0.3  # speech energy, pitch variance
+    keywords: 0.25  # viral keywords presence
+    sentiment: 0.2  # emotional shifts
+    engagement: 0.25  # ML model prediction
+
+  # Viral keywords (adjust per niche)
+  keywords:
+    - "never"
+    - "always"
+    - "what if"
+    - "imagine"
+    - "shocking"
+    - "secret"
+    - "truth"
+    - "insane"
+    - "wait"
+    - "actually"
+
+# Video Editing
+editing:
+  add_intro: false
+  intro_path: "./assets/intro.mp4"
+  add_outro: false
+  outro_path: "./assets/outro.mp4"
+  fade_duration: 0.3  # seconds
+
+  # Subtitle styling
+  subtitles:
+    font: "Arial-Bold"
+    size: 48
+    color: "white"
+    stroke_color: "black"
+    stroke_width: 3
+    position: "bottom"  # top, center, bottom
+    margin_bottom: 80  # pixels from bottom
+    max_lines: 2
+    chars_per_line: 40
+
+# Caption & Hashtag Generation
+content_generation:
+  model: "gpt-4"
+  temperature: 0.8
+  tone: "viral"  # viral, informative, funny, serious
+  caption_length: "8-14"  # words
+  num_hashtags: 10
+
+# Upload & Scheduling
+upload:
+  platforms:
+    - "youtube"
+    # - "tiktok"  # enable when configured
+    # - "instagram"
+
+  youtube:
+    category_id: "22"  # People & Blogs
+    privacy: "public"  # public, unlisted, private
+    made_for_kids: false
+
+  # Daily upload times (24h format, server timezone)
+  schedule:
+    - "13:00"
+    - "21:00"
+
+  # Auto-comment templates (rotated)
+  comment_templates:
+    - "🔥 What would you have said here? Drop it below 👇"
+    - "😂 Who else relates? Tell us your story!"
+    - "💭 Agree or disagree — explain in one sentence."
+    - "🤔 This hits different. What's your take?"
+    - "🎯 Tag someone who needs to hear this!"
+
+# Thumbnail Generation
+thumbnail:
+  enabled: true
+  width: 1280
+  height: 720
+  add_text_overlay: true
+  text_overlay_style:
+    font_size: 80
+    font_color: "white"
+    stroke_color: "black"
+    stroke_width: 5
+
+# Storage & Logging
+storage:
+  output_dir: "./output"
+  temp_dir: "./temp"
+  archive_processed: true
+  archive_dir: "./archive"
+
+logging:
+  level: "info"  # debug, info, warn, error
+  log_file: "./logs/clipper.log"
+  alert_email: ""
+  slack_webhook: ""
+
+# API Keys (use environment variables in production)
+# Set these in .env file
+api_keys:
+  openai_key: "${OPENAI_API_KEY}"
+  youtube_client_id: "${YOUTUBE_CLIENT_ID}"
+  youtube_client_secret: "${YOUTUBE_CLIENT_SECRET}"
+  youtube_refresh_token: "${YOUTUBE_REFRESH_TOKEN}"
+
+# Rate Limits & Retries
+rate_limits:
+  youtube_daily_quota: 10000
+  max_retries: 3
+  retry_delay: 5  # seconds
+  exponential_backoff: true

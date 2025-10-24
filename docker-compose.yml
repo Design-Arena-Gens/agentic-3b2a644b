@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  clipper-worker:
+    build: .
+    container_name: podcast-clipper-worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+      - ./temp:/app/temp
+      - ./archive:/app/archive
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml:ro
+    networks:
+      - clipper-net
+    depends_on:
+      - clipper-dashboard
+
+  clipper-dashboard:
+    build: .
+    container_name: podcast-clipper-dashboard
+    restart: unless-stopped
+    command: npm start
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./output:/app/output:ro
+      - ./logs:/app/logs:ro
+    networks:
+      - clipper-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  clipper-net:
+    driver: bridge
+
+volumes:
+  input:
+  output:
+  temp:
+  archive:
+  logs:
